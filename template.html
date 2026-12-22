@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Review queue · Kelvin Home Appliances</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#192f40;--muted:#536878;--line:#d9e3e7;--teal:#076960}
+body{margin:0;background:#f4f7f8;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1130px;margin:auto;padding:0 24px}
+header{background:white;border-bottom:1px solid var(--line);padding:24px 0 0}
+.row,nav,button,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.brand{font-weight:650;color:var(--teal);font-size:14px}
+.brand svg{background:var(--teal);border-radius:8px}
+h1,h2,h3,p{margin:0}
+h1{font-size:32px;letter-spacing:-1px;margin:15px 0 2px}
+h2{font-size:21px;letter-spacing:-.4px}
+h3{font-size:17px;overflow-wrap:anywhere}
+small,.sub,time{color:var(--muted);font-size:14px}
+nav{gap:24px;margin-top:18px}
+a{color:var(--teal);text-decoration:none;font-weight:600}
+nav a{padding:10px 0 14px;border-bottom:3px solid transparent}
+nav a:hover{border-color:currentColor}
+.count,.tag{display:inline-block;border-radius:6px;background:#eaf0f3;padding:3px 9px;font-size:13px;font-weight:650}
+.count{margin-left:7px;color:var(--ink)}
+.urgent{background:#fce9e4;color:#9f361d}
+.high{background:#fff0c9;color:#834f00}
+section{margin:32px 0 44px;scroll-margin:18px}
+article{margin:15px 0;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #24334006}
+.top,footer{padding:14px 21px}
+.top{border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:28px;padding:20px 21px}
+.grid>*{min-width:0}
+.message+.message{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.message p,.note{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+time{display:block;font-size:13px;margin-top:3px}
+.label{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.record{background:#f2f6f7;border-radius:8px;padding:12px 14px;margin-bottom:14px;overflow-wrap:anywhere}
+.reason{margin-bottom:8px}
+.step{color:#18574f}
+footer{border-top:1px solid var(--line)}
+button,textarea,input{font:inherit;border-radius:8px;border:1px solid #bfced4;background:white;color:var(--ink)}
+button{cursor:pointer;font-size:14px;font-weight:600;padding:8px 14px;justify-content:center}
+button:hover{background:#f0f6f6;border-color:var(--teal)}
+.primary,button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.primary:hover{background:#064f49}
+textarea,input{display:block;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:140px;margin-top:5px}
+form{margin-top:14px}
+input{margin:5px 0 10px}
+.saved{color:var(--teal);font-weight:600;margin-left:auto;font-size:14px}
+#warning{color:#9f361d}
+:focus-visible{outline:3px solid #47a7c1;outline-offset:3px}
+@media(max-width:720px){
+ main,header>div{padding:0 14px}.grid{grid-template-columns:1fr;gap:18px;padding:15px}
+ .top,footer{padding:12px 15px}nav{gap:6px 15px}nav a{padding:4px 0;font-size:14px}
+ header{padding:16px 0}h1{font-size:27px}button{padding:9px 11px}.saved{margin:0}
+}
+</style>
+<header id="top"><div>
+  <div class="row between">
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 7v18m13-18L12 17l11 8" stroke="white" stroke-width="3.6" fill="none"/></svg>Kelvin Home Appliances</div>
+    <button id="download"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 12v5h14v-5"/></svg>Download decisions</button>
+  </div>
+  <h1>Review queue</h1>
+  <p>Ticket data as of {{stamp}}. Nothing here has been sent.</p>
+  <p class="sub">Approve only records a decision on this device. It never sends a reply.</p>
+  <p id="warning" role="alert"></p>
+  <nav aria-label="Cases by lane"></nav>
+</div></header>
+<main></main>
+<script id="results" type="application/json">{{results}}</script>
+<script>
+"use strict";
+const rows = JSON.parse(document.getElementById("results").textContent);
+const cases = rows.filter(r => !r.handled_with);
+const priorities = ["urgent","high","normal"];
+const lanes = {person:"Needs a person", draft:"Replies ready to check", not_support:"Not customer support"};
+const states = new Map();
+function add(parent, tag, text="", cls="") {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function button(parent, text, action, cls="") {
+  const b = add(parent,"button",text,cls);
+  b.type = "button";
+  b.onclick = action;
+  return b;
+}
+function displayDate(iso) {
+  const [year,month,day] = iso.slice(0,10).split("-");
+  return Number(day)+" "+ "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[month-1]+" "+year;
+}
+function warn() {
+  document.querySelector("#warning").textContent = "Browser storage unavailable. Download decisions before closing this page.";
+}
+function controls(card, panel, r) {
+  const key = JSON.stringify(["kelvin",r.case_id,r.received,r.ticket,r.lane,r.draft]);
+  const state = {decision:"",final:r.draft || "",note:""};
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved) Object.assign(state,saved);
+  } catch { warn(); }
+  states.set(r.case_id,state);
+  const foot = add(card,"footer");
+  const actions = add(foot,"div","","row");
+  const buttons = [];
+  function decide(decision, note="") {
+    state.decision = decision;
+    state.note = note;
+    form.hidden = true;
+    try { localStorage.setItem(key,JSON.stringify(state)); } catch { warn(); }
+    reflect();
+  }
+  function reflect() {
+    const selected = ["Approved","Edited"].includes(state.decision) ? "Approve" : state.decision;
+    for (const b of buttons) b.setAttribute("aria-pressed",String(selected === b.textContent));
+    status.textContent = state.decision ? "Recorded · "+state.decision : "";
+    feedback.textContent = state.note;
+    feedback.hidden = !state.note;
+  }
+  if (r.draft) {
+    const label = add(panel,"label","Suggested reply · "+r.language,"sub");
+    const area = add(label,"textarea",r.draft);
+    area.value = state.final;
+    area.oninput = () => { state.final = area.value; decide(""); };
+    button(actions,"Copy reply",async () => {
+      try {
+        await navigator.clipboard.writeText(area.value);
+        status.textContent = "Reply copied";
+      } catch {
+        area.focus(); area.select();
+        status.textContent = "Text selected. Use your device’s Copy command.";
+      }
+    });
+    buttons.push(button(actions,"Approve",() => {
+      if (!area.value.trim()) { area.focus(); status.textContent = "Enter a reply first."; return; }
+      decide(area.value === r.draft ? "Approved" : "Edited");
+    },"primary"));
+  } else {
+    buttons.push(button(actions,"Done",() => decide("Done"),"primary"));
+  }
+  const wrong = r.draft ? "Wrong" : "Wrong lane";
+  buttons.push(button(actions,wrong,() => {
+    form.hidden = false;
+    input.value = state.note;
+    input.focus();
+  }));
+  const status = add(actions,"span","","saved");
+  status.setAttribute("role","status");
+  const feedback = add(foot,"p","","note");
+  const form = add(foot,"form");
+  form.hidden = true;
+  const input = add(add(form,"label","What needs correcting?"),"input");
+  input.required = true; input.maxLength = 300; input.pattern = ".*\\S.*";
+  const tools = add(form,"div","","row");
+  add(tools,"button","Save note","primary");
+  button(tools,"Cancel",() => { form.hidden = true; });
+  form.onsubmit = event => { event.preventDefault(); decide(wrong,input.value.trim()); };
+  reflect();
+}
+function render(section,r) {
+  const card = add(section,"article");
+  const top = add(card,"div","","top row between");
+  const thread = rows.filter(m => m.case_id === r.case_id).sort((a,b) => Date.parse(a.received)-Date.parse(b.received));
+  const heading = add(top,"div","","row");
+  add(heading,"strong",r.ticket || (r.multiple_tickets ? "Several ticket numbers" : "No ticket number"));
+  add(heading,"small","Case "+r.case_id+" · "+thread.length+(thread.length===1?" message":" messages"));
+  if (r.lane==="person") add(top,"span",r.priority[0].toUpperCase()+r.priority.slice(1),"tag "+r.priority);
+  const grid = add(card,"div","","grid");
+  const messages = add(grid,"div");
+  for (const m of thread) {
+    const entry = add(messages,"div","","message");
+    add(entry,"h3",m.subject);
+    add(entry,"time",displayDate(m.received)+" · "+m.received.slice(11,16)+" · "+m.id).dateTime = m.received;
+    add(entry,"p",m.body);
+  }
+  const panel = add(grid,"div");
+  const record = add(panel,"div","","record");
+  add(record,"span","Ticket record","label");
+  const t = r.record;
+  if (t) {
+    add(record,"strong",t.product+" · "+t.status.replaceAll("_"," "));
+    add(record,"div",t.visit_date ? [displayDate(t.visit_date),t.slot].filter(Boolean).join(" · ") : "No visit date listed");
+  } else add(record,"div",r.ticket ? "No matching row in this export." : "No matching record to display.");
+  add(panel,"p",r.reason,"reason");
+  if (!r.draft) {
+    const step = add(panel,"div","","step");
+    add(step,"strong","Next step");
+    add(step,"p",r.next_step);
+  }
+  controls(card,panel,r);
+}
+for (const [lane,title] of Object.entries(lanes)) {
+  const group = cases.filter(r => r.lane===lane).sort((a,b) => priorities.indexOf(a.priority)-priorities.indexOf(b.priority));
+  const link = add(document.querySelector("nav"),"a",title);
+  link.href = "#"+lane;
+  add(link,"span",group.length,"count");
+  const section = add(document.querySelector("main"),"section");
+  section.id = lane;
+  const heading = add(section,"div","","row between");
+  add(add(heading,"h2",title),"span",group.length,"count");
+  add(heading,"a","Back to top ↑","sub").href="#top";
+  for (const r of group) render(section,r);
+}
+function csvCell(value) {
+  let s = String(value ?? "");
+  if (/^\s*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(s)) s = "'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+}
+document.getElementById("download").onclick = () => {
+  const data = [["case","ticket","lane","decision","original draft","final text","note"]];
+  for (const r of cases) {
+    const s = states.get(r.case_id);
+    data.push([r.case_id,r.ticket,r.lane,s?.decision,r.draft,s?.final,s?.note]);
+  }
+  const csv = data.map(row => row.map(csvCell).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+  a.download = "kelvin-decisions.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),1000);
+};
+</script>
+</html>

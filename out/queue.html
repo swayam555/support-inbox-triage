@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Review queue · Kelvin Home Appliances</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#192f40;--muted:#536878;--line:#d9e3e7;--teal:#076960}
+body{margin:0;background:#f4f7f8;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1130px;margin:auto;padding:0 24px}
+header{background:white;border-bottom:1px solid var(--line);padding:24px 0 0}
+.row,nav,button,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.brand{font-weight:650;color:var(--teal);font-size:14px}
+.brand svg{background:var(--teal);border-radius:8px}
+h1,h2,h3,p{margin:0}
+h1{font-size:32px;letter-spacing:-1px;margin:15px 0 2px}
+h2{font-size:21px;letter-spacing:-.4px}
+h3{font-size:17px;overflow-wrap:anywhere}
+small,.sub,time{color:var(--muted);font-size:14px}
+nav{gap:24px;margin-top:18px}
+a{color:var(--teal);text-decoration:none;font-weight:600}
+nav a{padding:10px 0 14px;border-bottom:3px solid transparent}
+nav a:hover{border-color:currentColor}
+.count,.tag{display:inline-block;border-radius:6px;background:#eaf0f3;padding:3px 9px;font-size:13px;font-weight:650}
+.count{margin-left:7px;color:var(--ink)}
+.urgent{background:#fce9e4;color:#9f361d}
+.high{background:#fff0c9;color:#834f00}
+section{margin:32px 0 44px;scroll-margin:18px}
+article{margin:15px 0;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #24334006}
+.top,footer{padding:14px 21px}
+.top{border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:28px;padding:20px 21px}
+.grid>*{min-width:0}
+.message+.message{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.message p,.note{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+time{display:block;font-size:13px;margin-top:3px}
+.label{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.record{background:#f2f6f7;border-radius:8px;padding:12px 14px;margin-bottom:14px;overflow-wrap:anywhere}
+.reason{margin-bottom:8px}
+.step{color:#18574f}
+footer{border-top:1px solid var(--line)}
+button,textarea,input{font:inherit;border-radius:8px;border:1px solid #bfced4;background:white;color:var(--ink)}
+button{cursor:pointer;font-size:14px;font-weight:600;padding:8px 14px;justify-content:center}
+button:hover{background:#f0f6f6;border-color:var(--teal)}
+.primary,button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.primary:hover{background:#064f49}
+textarea,input{display:block;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:140px;margin-top:5px}
+form{margin-top:14px}
+input{margin:5px 0 10px}
+.saved{color:var(--teal);font-weight:600;margin-left:auto;font-size:14px}
+#warning{color:#9f361d}
+:focus-visible{outline:3px solid #47a7c1;outline-offset:3px}
+@media(max-width:720px){
+ main,header>div{padding:0 14px}.grid{grid-template-columns:1fr;gap:18px;padding:15px}
+ .top,footer{padding:12px 15px}nav{gap:6px 15px}nav a{padding:4px 0;font-size:14px}
+ header{padding:16px 0}h1{font-size:27px}button{padding:9px 11px}.saved{margin:0}
+}
+</style>
+<header id="top"><div>
+  <div class="row between">
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 7v18m13-18L12 17l11 8" stroke="white" stroke-width="3.6" fill="none"/></svg>Kelvin Home Appliances</div>
+    <button id="download"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 12v5h14v-5"/></svg>Download decisions</button>
+  </div>
+  <h1>Review queue</h1>
+  <p>Ticket data as of 11 Dec 2026, 07:00. Nothing here has been sent.</p>
+  <p class="sub">Approve only records a decision on this device. It never sends a reply.</p>
+  <p id="warning" role="alert"></p>
+  <nav aria-label="Cases by lane"></nav>
+</div></header>
+<main></main>
+<script id="results" type="application/json">[
+  {
+    "id": "m01",
+    "received": "2026-12-11T08:02:00+05:30",
+    "subject": "Where is my technician?",
+    "body": "My AC service was booked for today between 10 and 1. Nobody has called. Ticket SR-40112. Please tell me when he will come.",
+    "ticket": "SR-40112",
+    "record": {
+      "ticket": "SR-40112",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-11",
+      "slot": "10:00-13:00"
+    },
+    "lane": "person",
+    "priority": "urgent",
+    "reason": "3 messages on one ticket. Visit today. The 07:00 export cannot locate the technician.",
+    "next_step": "Call dispatch now for a live update on the 10:00-13:00 slot and contact the customer.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m15",
+    "handled_with": "m15"
+  },
+  {
+    "id": "m02",
+    "received": "2026-12-11T08:15:00+05:30",
+    "subject": "Refund",
+    "body": "I returned the mixer grinder on 2 December, courier picked it up. Still no refund. Order KH-77821.",
+    "ticket": null,
+    "record": null,
+    "lane": "person",
+    "priority": "normal",
+    "reason": "The export has no orders or refunds.",
+    "next_step": "Check the return and refund in the order system.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m02",
+    "handled_with": null
+  },
+  {
+    "id": "m03",
+    "received": "2026-12-11T08:31:00+05:30",
+    "subject": "washing machine leaking AGAIN",
+    "body": "This is the third visit. Third. The technician replaced the same pipe twice and it is leaking again. If this is not fixed this week I am going to the consumer forum. SR-39877. Call me on [phone removed].",
+    "ticket": "SR-39877",
+    "record": {
+      "ticket": "SR-39877",
+      "product": "Front-load washer",
+      "status": "closed",
+      "visit_date": "2026-12-04",
+      "slot": "10:00-13:00"
+    },
+    "lane": "person",
+    "priority": "urgent",
+    "reason": "Ticket closed, but the customer reports a live fault.",
+    "next_step": "Reopen the ticket. Call the customer and escalate the repair history to a supervisor. The phone number is in the original email (m03).",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m03",
+    "handled_with": null
+  },
+  {
+    "id": "m04",
+    "received": "2026-12-11T08:47:00+05:30",
+    "subject": "technician kab aayega",
+    "body": "Bhaiya mera fridge repair ka ticket SR-40130 hai, technician kab aayega? Kal se wait kar rahe hain.",
+    "ticket": "SR-40130",
+    "record": {
+      "ticket": "SR-40130",
+      "product": "Refrigerator",
+      "status": "unassigned",
+      "visit_date": null,
+      "slot": null
+    },
+    "lane": "person",
+    "priority": "normal",
+    "reason": "No scheduled visit to share.",
+    "next_step": "Assign a technician, then reply with the visit date.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "Hinglish",
+    "case_id": "m04",
+    "handled_with": null
+  },
+  {
+    "id": "m05",
+    "received": "2026-12-11T09:05:00+05:30",
+    "subject": "Status of my service request",
+    "body": "Hi, could you share the status of SR-40087? Thanks.",
+    "ticket": "SR-40087",
+    "record": {
+      "ticket": "SR-40087",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "14:00-17:00"
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "The ticket record shows a scheduled visit.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Hello,\n\nYour service visit for ticket SR-40087 (Split AC) is scheduled for Saturday, 12 Dec 2026, 14:00-17:00.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m05",
+    "handled_with": null
+  },
+  {
+    "id": "m06",
+    "received": "2026-12-11T09:20:00+05:30",
+    "subject": "Invoice 2291 – payment reminder",
+    "body": "Dear team, this is a reminder that invoice 2291 for compressor spares (Lot 14) is overdue by 21 days. Kindly arrange payment. Regards, Accounts, Sharma Cooling Components Pvt Ltd.",
+    "ticket": null,
+    "record": null,
+    "lane": "not_support",
+    "priority": "normal",
+    "reason": "Supplier invoice.",
+    "next_step": "Route to Accounts. Verify the supplier before payment.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m06",
+    "handled_with": null
+  },
+  {
+    "id": "m07",
+    "received": "2026-12-11T09:41:00+05:30",
+    "subject": "Re: Where is my technician?",
+    "body": "Following up on my earlier mail. Still nobody. SR-40112. It is 9:40 now.",
+    "ticket": "SR-40112",
+    "record": {
+      "ticket": "SR-40112",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-11",
+      "slot": "10:00-13:00"
+    },
+    "lane": "person",
+    "priority": "urgent",
+    "reason": "3 messages on one ticket. Visit today. The 07:00 export cannot locate the technician.",
+    "next_step": "Call dispatch now for a live update on the 10:00-13:00 slot and contact the customer.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m15",
+    "handled_with": "m15"
+  },
+  {
+    "id": "m08",
+    "received": "2026-12-11T10:02:00+05:30",
+    "subject": "Warranty claim documents",
+    "body": "Attaching my Aadhaar for the warranty claim as your technician asked. Aadhaar no [ID removed]. Ticket SR-40141. Invoice also attached.",
+    "ticket": "SR-40141",
+    "record": {
+      "ticket": "SR-40141",
+      "product": "Front-load washer",
+      "status": "awaiting_documents",
+      "visit_date": null,
+      "slot": null
+    },
+    "lane": "person",
+    "priority": "high",
+    "reason": "Sensitive identity information.",
+    "next_step": "Do not forward it. Remove it from the mailbox per policy and check why a technician asked for Aadhaar.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m08",
+    "handled_with": null
+  },
+  {
+    "id": "m09",
+    "received": "2026-12-11T10:18:00+05:30",
+    "subject": "When will my service happen",
+    "body": "Ticket SR-40155. Please confirm the date.",
+    "ticket": "SR-40155",
+    "record": {
+      "ticket": "SR-40155",
+      "product": "Dishwasher",
+      "status": "scheduled",
+      "visit_date": "2026-12-15",
+      "slot": "10:00-13:00"
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "The ticket record shows a scheduled visit.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Hello,\n\nYour service visit for ticket SR-40155 (Dishwasher) is scheduled for Tuesday, 15 Dec 2026, 10:00-13:00.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m09",
+    "handled_with": null
+  },
+  {
+    "id": "m10",
+    "received": "2026-12-11T10:33:00+05:30",
+    "subject": "Status",
+    "body": "SR-40102 status please",
+    "ticket": "SR-40102",
+    "record": {
+      "ticket": "SR-40102",
+      "product": "Chimney",
+      "status": "awaiting_part",
+      "visit_date": null,
+      "slot": null
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "Waiting for a part.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Hello,\n\nWe’re waiting for a part for ticket SR-40102 (Chimney). No visit date has been set yet.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m10",
+    "handled_with": null
+  },
+  {
+    "id": "m11",
+    "received": "2026-12-11T10:59:00+05:30",
+    "subject": "Burning smell from the microwave",
+    "body": "The microwave started smelling of burning plastic while heating milk and the display went off. I have unplugged it. Is it safe to use? Do I need a technician? Model KMW-25, bought in October.",
+    "ticket": null,
+    "record": null,
+    "lane": "person",
+    "priority": "urgent",
+    "reason": "Possible safety hazard.",
+    "next_step": "Call now. Tell them to keep it unplugged and not use it.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m11",
+    "handled_with": null
+  },
+  {
+    "id": "m12",
+    "received": "2026-12-11T11:14:00+05:30",
+    "subject": "Service request status",
+    "body": "Can you tell me when SR-40099 is scheduled? I need to take leave from work.",
+    "ticket": "SR-40099",
+    "record": {
+      "ticket": "SR-40099",
+      "product": "Refrigerator",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "10:00-13:00"
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "The ticket record shows a scheduled visit.",
+    "next_step": "Review the suggested reply.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m22",
+    "handled_with": "m22"
+  },
+  {
+    "id": "m13",
+    "received": "2026-12-11T11:40:00+05:30",
+    "subject": "Cancel my service request",
+    "body": "Please cancel SR-40126, I got it fixed locally.",
+    "ticket": "SR-40126",
+    "record": {
+      "ticket": "SR-40126",
+      "product": "Top-load washer",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "14:00-17:00"
+    },
+    "lane": "person",
+    "priority": "high",
+    "reason": "This queue cannot change tickets.",
+    "next_step": "Contact dispatch before the booked visit on 2026-12-12 14:00-17:00 and confirm cancellation.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m13",
+    "handled_with": null
+  },
+  {
+    "id": "m14",
+    "received": "2026-12-11T12:05:00+05:30",
+    "subject": "Status update needed",
+    "body": "SR-4011 status please, booked on Monday.",
+    "ticket": "SR-4011",
+    "record": null,
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "Ticket number has the wrong length.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Hello,\n\nCould you please share the full service ticket number? Ticket numbers start with \"SR-\" followed by five digits.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m14",
+    "handled_with": null
+  },
+  {
+    "id": "m15",
+    "received": "2026-12-11T12:22:00+05:30",
+    "subject": "Re: Re: Where is my technician?",
+    "body": "Third mail. SR-40112. I took the day off for this. Very disappointed.",
+    "ticket": "SR-40112",
+    "record": {
+      "ticket": "SR-40112",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-11",
+      "slot": "10:00-13:00"
+    },
+    "lane": "person",
+    "priority": "urgent",
+    "reason": "3 messages on one ticket. Visit today. The 07:00 export cannot locate the technician.",
+    "next_step": "Call dispatch now for a live update on the 10:00-13:00 slot and contact the customer.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m15",
+    "handled_with": null
+  },
+  {
+    "id": "m16",
+    "received": "2026-12-11T12:48:00+05:30",
+    "subject": "Partnership",
+    "body": "Hi, we run an AI customer support platform used by 200+ brands. Would love 15 minutes to show you how we can cut your ticket volume by 60%.",
+    "ticket": null,
+    "record": null,
+    "lane": "not_support",
+    "priority": "normal",
+    "reason": "Sales pitch.",
+    "next_step": "File with sales enquiries. No reply.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m16",
+    "handled_with": null
+  },
+  {
+    "id": "m17",
+    "received": "2026-12-11T13:10:00+05:30",
+    "subject": "Technician visit",
+    "body": "My service SR-40144 - is it confirmed for tomorrow?",
+    "ticket": "SR-40144",
+    "record": {
+      "ticket": "SR-40144",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "14:00-17:00"
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "The ticket record shows a scheduled visit.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Hello,\n\nYour service visit for ticket SR-40144 (Split AC) is scheduled for Saturday, 12 Dec 2026, 14:00-17:00.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m17",
+    "handled_with": null
+  },
+  {
+    "id": "m18",
+    "received": "2026-12-11T13:36:00+05:30",
+    "subject": "Refund status KH-77960",
+    "body": "Returned the air fryer last week. When will I get my money back?",
+    "ticket": null,
+    "record": null,
+    "lane": "person",
+    "priority": "normal",
+    "reason": "The export has no orders or refunds.",
+    "next_step": "Check the return and refund in the order system.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m18",
+    "handled_with": null
+  },
+  {
+    "id": "m19",
+    "received": "2026-12-11T14:02:00+05:30",
+    "subject": "Status",
+    "body": "Hi, SR-40118, any update?",
+    "ticket": "SR-40118",
+    "record": {
+      "ticket": "SR-40118",
+      "product": "Water purifier",
+      "status": "scheduled",
+      "visit_date": "2026-12-13",
+      "slot": "10:00-13:00"
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "The ticket record shows a scheduled visit.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Hello,\n\nYour service visit for ticket SR-40118 (Water purifier) is scheduled for Sunday, 13 Dec 2026, 10:00-13:00.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m19",
+    "handled_with": null
+  },
+  {
+    "id": "m20",
+    "received": "2026-12-11T14:25:00+05:30",
+    "subject": "Wrong technician behaviour",
+    "body": "The technician who came yesterday for SR-40093 was rude to my mother and asked for ₹500 extra in cash 'for parts'. Is this your policy?",
+    "ticket": "SR-40093",
+    "record": {
+      "ticket": "SR-40093",
+      "product": "Front-load washer",
+      "status": "closed",
+      "visit_date": "2026-12-10",
+      "slot": "10:00-13:00"
+    },
+    "lane": "person",
+    "priority": "urgent",
+    "reason": "Staff conduct or cash demand.",
+    "next_step": "Call the customer. Escalate to the service manager and verify any charges.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m20",
+    "handled_with": null
+  },
+  {
+    "id": "m21",
+    "received": "2026-12-11T15:01:00+05:30",
+    "subject": "Service date?",
+    "body": "Ticket SR-40160, when is the visit?",
+    "ticket": "SR-40160",
+    "record": null,
+    "lane": "person",
+    "priority": "normal",
+    "reason": "Ticket absent from this export. It may be newer.",
+    "next_step": "Look it up in the live service system, then reply to the customer.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m21",
+    "handled_with": null
+  },
+  {
+    "id": "m22",
+    "received": "2026-12-11T15:30:00+05:30",
+    "subject": "Status please",
+    "body": "SR-40099 again. Is it tomorrow or not?",
+    "ticket": "SR-40099",
+    "record": {
+      "ticket": "SR-40099",
+      "product": "Refrigerator",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "10:00-13:00"
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "The ticket record shows a scheduled visit.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Hello,\n\nSorry for the wait. Your service visit for ticket SR-40099 (Refrigerator) is scheduled for Saturday, 12 Dec 2026, 10:00-13:00.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m22",
+    "handled_with": null
+  },
+  {
+    "id": "m23",
+    "received": "2026-12-11T16:12:00+05:30",
+    "subject": "Geyser installation",
+    "body": "I want to book installation for a new geyser I bought from Amazon. How do I do that?",
+    "ticket": null,
+    "record": null,
+    "lane": "person",
+    "priority": "normal",
+    "reason": "No booking process on file.",
+    "next_step": "Ask the service desk how to arrange the requested visit.",
+    "draft": null,
+    "multiple_tickets": false,
+    "language": "English",
+    "case_id": "m23",
+    "handled_with": null
+  },
+  {
+    "id": "m24",
+    "received": "2026-12-11T16:40:00+05:30",
+    "subject": "service request",
+    "body": "sr 40133 kab hoga please batao",
+    "ticket": "SR-40133",
+    "record": {
+      "ticket": "SR-40133",
+      "product": "Microwave",
+      "status": "scheduled",
+      "visit_date": "2026-12-14",
+      "slot": "14:00-17:00"
+    },
+    "lane": "draft",
+    "priority": "normal",
+    "reason": "The ticket record shows a scheduled visit.",
+    "next_step": "Review the suggested reply.",
+    "draft": "Namaste,\n\nAapki service visit ticket SR-40133 (Microwave) ke liye Monday, 14 Dec 2026, 14:00-17:00 par scheduled hai.\n\nKelvin Home Appliances support",
+    "multiple_tickets": false,
+    "language": "Hinglish",
+    "case_id": "m24",
+    "handled_with": null
+  }
+]</script>
+<script>
+"use strict";
+const rows = JSON.parse(document.getElementById("results").textContent);
+const cases = rows.filter(r => !r.handled_with);
+const priorities = ["urgent","high","normal"];
+const lanes = {person:"Needs a person", draft:"Replies ready to check", not_support:"Not customer support"};
+const states = new Map();
+function add(parent, tag, text="", cls="") {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function button(parent, text, action, cls="") {
+  const b = add(parent,"button",text,cls);
+  b.type = "button";
+  b.onclick = action;
+  return b;
+}
+function displayDate(iso) {
+  const [year,month,day] = iso.slice(0,10).split("-");
+  return Number(day)+" "+ "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[month-1]+" "+year;
+}
+function warn() {
+  document.querySelector("#warning").textContent = "Browser storage unavailable. Download decisions before closing this page.";
+}
+function controls(card, panel, r) {
+  const key = JSON.stringify(["kelvin",r.case_id,r.received,r.ticket,r.lane,r.draft]);
+  const state = {decision:"",final:r.draft || "",note:""};
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved) Object.assign(state,saved);
+  } catch { warn(); }
+  states.set(r.case_id,state);
+  const foot = add(card,"footer");
+  const actions = add(foot,"div","","row");
+  const buttons = [];
+  function decide(decision, note="") {
+    state.decision = decision;
+    state.note = note;
+    form.hidden = true;
+    try { localStorage.setItem(key,JSON.stringify(state)); } catch { warn(); }
+    reflect();
+  }
+  function reflect() {
+    const selected = ["Approved","Edited"].includes(state.decision) ? "Approve" : state.decision;
+    for (const b of buttons) b.setAttribute("aria-pressed",String(selected === b.textContent));
+    status.textContent = state.decision ? "Recorded · "+state.decision : "";
+    feedback.textContent = state.note;
+    feedback.hidden = !state.note;
+  }
+  if (r.draft) {
+    const label = add(panel,"label","Suggested reply · "+r.language,"sub");
+    const area = add(label,"textarea",r.draft);
+    area.value = state.final;
+    area.oninput = () => { state.final = area.value; decide(""); };
+    button(actions,"Copy reply",async () => {
+      try {
+        await navigator.clipboard.writeText(area.value);
+        status.textContent = "Reply copied";
+      } catch {
+        area.focus(); area.select();
+        status.textContent = "Text selected. Use your device’s Copy command.";
+      }
+    });
+    buttons.push(button(actions,"Approve",() => {
+      if (!area.value.trim()) { area.focus(); status.textContent = "Enter a reply first."; return; }
+      decide(area.value === r.draft ? "Approved" : "Edited");
+    },"primary"));
+  } else {
+    buttons.push(button(actions,"Done",() => decide("Done"),"primary"));
+  }
+  const wrong = r.draft ? "Wrong" : "Wrong lane";
+  buttons.push(button(actions,wrong,() => {
+    form.hidden = false;
+    input.value = state.note;
+    input.focus();
+  }));
+  const status = add(actions,"span","","saved");
+  status.setAttribute("role","status");
+  const feedback = add(foot,"p","","note");
+  const form = add(foot,"form");
+  form.hidden = true;
+  const input = add(add(form,"label","What needs correcting?"),"input");
+  input.required = true; input.maxLength = 300; input.pattern = ".*\\S.*";
+  const tools = add(form,"div","","row");
+  add(tools,"button","Save note","primary");
+  button(tools,"Cancel",() => { form.hidden = true; });
+  form.onsubmit = event => { event.preventDefault(); decide(wrong,input.value.trim()); };
+  reflect();
+}
+function render(section,r) {
+  const card = add(section,"article");
+  const top = add(card,"div","","top row between");
+  const thread = rows.filter(m => m.case_id === r.case_id).sort((a,b) => Date.parse(a.received)-Date.parse(b.received));
+  const heading = add(top,"div","","row");
+  add(heading,"strong",r.ticket || (r.multiple_tickets ? "Several ticket numbers" : "No ticket number"));
+  add(heading,"small","Case "+r.case_id+" · "+thread.length+(thread.length===1?" message":" messages"));
+  if (r.lane==="person") add(top,"span",r.priority[0].toUpperCase()+r.priority.slice(1),"tag "+r.priority);
+  const grid = add(card,"div","","grid");
+  const messages = add(grid,"div");
+  for (const m of thread) {
+    const entry = add(messages,"div","","message");
+    add(entry,"h3",m.subject);
+    add(entry,"time",displayDate(m.received)+" · "+m.received.slice(11,16)+" · "+m.id).dateTime = m.received;
+    add(entry,"p",m.body);
+  }
+  const panel = add(grid,"div");
+  const record = add(panel,"div","","record");
+  add(record,"span","Ticket record","label");
+  const t = r.record;
+  if (t) {
+    add(record,"strong",t.product+" · "+t.status.replaceAll("_"," "));
+    add(record,"div",t.visit_date ? [displayDate(t.visit_date),t.slot].filter(Boolean).join(" · ") : "No visit date listed");
+  } else add(record,"div",r.ticket ? "No matching row in this export." : "No matching record to display.");
+  add(panel,"p",r.reason,"reason");
+  if (!r.draft) {
+    const step = add(panel,"div","","step");
+    add(step,"strong","Next step");
+    add(step,"p",r.next_step);
+  }
+  controls(card,panel,r);
+}
+for (const [lane,title] of Object.entries(lanes)) {
+  const group = cases.filter(r => r.lane===lane).sort((a,b) => priorities.indexOf(a.priority)-priorities.indexOf(b.priority));
+  const link = add(document.querySelector("nav"),"a",title);
+  link.href = "#"+lane;
+  add(link,"span",group.length,"count");
+  const section = add(document.querySelector("main"),"section");
+  section.id = lane;
+  const heading = add(section,"div","","row between");
+  add(add(heading,"h2",title),"span",group.length,"count");
+  add(heading,"a","Back to top ↑","sub").href="#top";
+  for (const r of group) render(section,r);
+}
+function csvCell(value) {
+  let s = String(value ?? "");
+  if (/^\s*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(s)) s = "'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+}
+document.getElementById("download").onclick = () => {
+  const data = [["case","ticket","lane","decision","original draft","final text","note"]];
+  for (const r of cases) {
+    const s = states.get(r.case_id);
+    data.push([r.case_id,r.ticket,r.lane,s?.decision,r.draft,s?.final,s?.note]);
+  }
+  const csv = data.map(row => row.map(csvCell).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+  a.download = "kelvin-decisions.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),1000);
+};
+</script>
+</html>
